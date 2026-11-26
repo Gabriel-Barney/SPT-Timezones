@@ -60,7 +60,18 @@ try {
     Copy-Item -LiteralPath (Join-Path $projectDirectory 'README.md') -Destination (Join-Path $packageDirectory 'MainTimezones-README.md')
     Copy-Item -LiteralPath (Join-Path $projectDirectory 'LICENSE') -Destination (Join-Path $packageDirectory 'MainTimezones-LICENSE.txt')
     $zipFile = Join-Path $dist 'MainTimezones-SPT-4.1.6-1.2.0.zip'
-    Compress-Archive -Path (Join-Path $packageDirectory '*') -DestinationPath $zipFile -Force
+    # Windows PowerShell's Compress-Archive stores '\' in entry names, which some extractors
+    # and mod managers treat as part of the file name. Write '/' as the ZIP format requires.
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    if (Test-Path -LiteralPath $zipFile) { Remove-Item -LiteralPath $zipFile }
+    $archive = [IO.Compression.ZipFile]::Open($zipFile, [IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($file in Get-ChildItem -LiteralPath $packageDirectory -Recurse -File) {
+            $entryName = $file.FullName.Substring($packageDirectory.Length + 1).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $entryName, [IO.Compression.CompressionLevel]::Optimal)
+        }
+    }
+    finally { $archive.Dispose() }
     Write-Output "Package: $zipFile"
 
     if ($Install) {
