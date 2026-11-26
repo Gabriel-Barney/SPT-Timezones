@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Use the installed SDK's own runtime so offline restore works on .NET 9, 10 or newer. -->
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SptRoot Condition="'$(SptRoot)' == ''">F:\SPT 4.1.6 - Singleplayer</SptRoot>
+    <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\src\MapDefaults.cs" Link="MapDefaults.cs" />
+    <Compile Include="..\src\ClockShifts.cs" Link="ClockShifts.cs" />
+    <Compile Remove="GameFixture.cs;FikaFixture.cs;Fixture\**\*.cs" />
+    <Reference Include="Mono.Cecil"><HintPath>$(SptRoot)\BepInEx\core\Mono.Cecil.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>
